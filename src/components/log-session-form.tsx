@@ -60,7 +60,7 @@ export function LogSessionForm({ readId, title, unit, position, length, today, s
           method: 'POST',
           body: {
             ...(mode === 'position' ? { endPosition: n } : { amount: n }),
-            date,
+            date: date || today,
             minutes: mins,
             note,
           },
@@ -196,7 +196,7 @@ export function LogSessionForm({ readId, title, unit, position, length, today, s
               value={date}
               max={today}
               min={startedOn ?? undefined}
-              onChange={(e) => setDate(e.target.value || today)}
+              onChange={(e) => setDate(e.target.value)}
             />
           </div>
           <div>
