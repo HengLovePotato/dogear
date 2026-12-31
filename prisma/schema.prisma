@@ -1,0 +1,225 @@
+// Dogear data model. This file is the single source of truth for the Prisma Client types.
+// SQL migrations live in prisma/migrations (Prisma's folder format) and add CHECK constraints,
+// composite same-owner foreign keys and a partial unique index that Prisma's schema language
+// cannot express. See docs/DATABASE.md.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// PRINT and EBOOK are measured in pages, AUDIO in minutes.
+enum BookFormat {
+  PRINT
+  EBOOK
+  AUDIO
+
+  @@map("book_format")
+}
+
+/// WANT_TO_READ → READING ⇄ PAUSED → FINISHED | ABANDONED; FINISHED/ABANDONED → READING (reopen).
+/// See src/domain/read-status.ts.
+enum ReadStatus {
+  WANT_TO_READ
+  READING
+  PAUSED
+  FINISHED
+  ABANDONED
+
+  @@map("read_status")
+}
+
+/// A fixed palette for the generated book covers.
+enum CoverColor {
+  CLARET
+  FOREST
+  NAVY
+  OCHRE
+  PLUM
+  SLATE
+  TEAL
+
+  @@map("cover_color")
+}
+
+enum NoteKind {
+  QUOTE
+  NOTE
+
+  @@map("note_kind")
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique
+  name         String
+  passwordHash String   @map("password_hash")
+  /// IANA time zone; "today", streaks and the yearly goal are counted in it.
+  timezone     String   @default("UTC")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  sessions AuthSession[]
+  books    Book[]
+  reads    Read[]
+  shelves  Shelf[]
+  goals    Goal[]
+
+  @@map("users")
+}
+
+model AuthSession {
+  /// SHA-256 of the cookie token; the token itself is never stored.
+  id        String   @id
+  userId    String   @map("user_id") @db.Uuid
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("auth_sessions")
+}
+
+model Book {
+  id            String     @id @default(uuid()) @db.Uuid
+  userId        String     @map("user_id") @db.Uuid
+  title         String
+  author        String     @default("")
+  format        BookFormat @default(PRINT)
+  /// Total pages (PRINT, EBOOK) or total minutes (AUDIO).
+  length        Int
+  genre         String     @default("")
+  publishedYear Int?       @map("published_year")
+  isbn          String     @default("")
+  coverColor    CoverColor @default(NAVY) @map("cover_color")
+  createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user    User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reads   Read[]
+  shelves BookShelf[]
+  notes   Note[]
+
+  @@unique([id, userId])
+  @@index([userId, createdAt])
+  @@map("books")
+}
+
+/// One read-through of a book. A book has at most one open read (WANT_TO_READ, READING or
+/// PAUSED) at a time — enforced by the partial unique index reads_one_open_per_book.
+model Read {
+  id            String     @id @default(uuid()) @db.Uuid
+  bookId        String     @map("book_id") @db.Uuid
+  userId        String     @map("user_id") @db.Uuid
+  status        ReadStatus @default(WANT_TO_READ)
+  /// Order in the "up next" queue; only set while WANT_TO_READ.
+  queuePosition Int?       @map("queue_position")
+  startedOn     DateTime?  @map("started_on") @db.Date
+  finishedOn    DateTime?  @map("finished_on") @db.Date
+  abandonedOn   DateTime?  @map("abandoned_on") @db.Date
+  /// Optional "finish by" date that drives the daily target.
+  targetDate    DateTime?  @map("target_date") @db.Date
+  /// 1–5, only on finished reads.
+  rating        Int?
+  review        String     @default("")
+  abandonReason String     @default("") @map("abandon_reason")
+  createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  book     Book             @relation(fields: [bookId, userId], references: [id, userId], onDelete: Cascade)
+  user     User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessions ReadingSession[]
+
+  @@index([bookId, userId])
+  @@index([userId, status])
+  @@map("reads")
+}
+
+/// "By the end of this session I was on page / minute N." Units read are derived by replaying
+/// a read's sessions in order (src/domain/progress.ts), never stored.
+model ReadingSession {
+  id          String   @id @default(uuid()) @db.Uuid
+  readId      String   @map("read_id") @db.Uuid
+  /// The reader's local date.
+  date        DateTime @db.Date
+  endPosition Int      @map("end_position")
+  /// Time spent, if the reader tracked it.
+  minutes     Int?
+  note        String   @default("")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  read Read @relation(fields: [readId], references: [id], onDelete: Cascade)
+
+  @@index([readId, date])
+  @@map("reading_sessions")
+}
+
+model Shelf {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  name      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user  User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  books BookShelf[]
+
+  @@unique([id, userId])
+  @@index([userId])
+  @@map("shelves")
+}
+
+/// A book on a shelf. Both foreign keys include user_id, so a book can only sit on its owner's
+/// shelves.
+model BookShelf {
+  bookId  String   @map("book_id") @db.Uuid
+  shelfId String   @map("shelf_id") @db.Uuid
+  userId  String   @map("user_id") @db.Uuid
+  addedAt DateTime @default(now()) @map("added_at") @db.Timestamptz(3)
+
+  book  Book  @relation(fields: [bookId, userId], references: [id, userId], onDelete: Cascade)
+  shelf Shelf @relation(fields: [shelfId, userId], references: [id, userId], onDelete: Cascade)
+
+  @@id([bookId, shelfId])
+  @@index([shelfId, userId])
+  @@index([bookId, userId])
+  @@map("book_shelves")
+}
+
+model Note {
+  id        String   @id @default(uuid()) @db.Uuid
+  bookId    String   @map("book_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  kind      NoteKind @default(NOTE)
+  /// Page (or minute for audiobooks) the note refers to.
+  page      Int?
+  text      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  book Book @relation(fields: [bookId, userId], references: [id, userId], onDelete: Cascade)
+
+  @@index([bookId, userId])
+  @@map("notes")
+}
+
+model Goal {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  year        Int
+  targetBooks Int      @map("target_books")
+  targetPages Int?     @map("target_pages")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, year])
+  @@map("goals")
+}
