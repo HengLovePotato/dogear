@@ -36,6 +36,9 @@ export function BookCover({
   size?: keyof typeof SIZES;
   className?: string;
 }) {
+  // Shrink the title when its longest word wouldn't fit the cover's width at the base size.
+  const longest = Math.max(1, ...title.split(/\s+/).map((w) => w.length));
+  const titleScale = Math.max(0.6, Math.min(1, 9 / longest));
   return (
     <div
       aria-hidden="true"
@@ -48,7 +51,10 @@ export function BookCover({
     >
       <span className="absolute inset-y-0 left-0 w-[8%] bg-black/25" />
       <span className="absolute inset-y-0 left-[8%] w-px bg-white/20" />
-      <span className="relative line-clamp-4 pl-[10%] leading-tight font-semibold [overflow-wrap:anywhere] hyphens-auto">
+      <span
+        className="relative line-clamp-4 pl-[10%] leading-tight font-semibold [overflow-wrap:anywhere]"
+        style={titleScale < 1 ? { fontSize: `${titleScale}em` } : undefined}
+      >
         {title}
       </span>
       {size !== 'sm' ? (

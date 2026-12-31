@@ -51,14 +51,10 @@ export default async function Home() {
               streak.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <ButtonLink href="/register" className="text-ribbon-900 bg-white hover:bg-stone-100">
+              <ButtonLink href="/register" variant="light">
                 Start your reading log
               </ButtonLink>
-              <ButtonLink
-                href="/login"
-                variant="ghost"
-                className="text-white ring-1 ring-white/40 hover:bg-white/10"
-              >
+              <ButtonLink href="/login" variant="outline-light">
                 Try the demo
               </ButtonLink>
             </div>

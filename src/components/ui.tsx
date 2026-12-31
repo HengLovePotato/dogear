@@ -4,7 +4,7 @@ import type { ComponentProps, ReactNode } from 'react';
 const cx = (...classes: Array<string | false | null | undefined>) =>
   classes.filter(Boolean).join(' ');
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
+type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'light' | 'outline-light';
 
 const VARIANTS: Record<Variant, string> = {
   primary: 'bg-ribbon-600 text-white shadow-sm hover:bg-ribbon-700 disabled:bg-ribbon-500/60',
@@ -12,6 +12,9 @@ const VARIANTS: Record<Variant, string> = {
     'bg-white text-stone-800 ring-1 ring-stone-300 shadow-sm hover:bg-stone-50 disabled:text-stone-400',
   ghost: 'text-stone-700 hover:bg-stone-100 disabled:text-stone-400',
   danger: 'bg-white text-rose-700 ring-1 ring-rose-300 hover:bg-rose-50 disabled:text-rose-300',
+  /** For dark backgrounds (the landing hero). */
+  light: 'bg-white text-ribbon-900 shadow-sm hover:bg-stone-100',
+  'outline-light': 'text-white ring-1 ring-white/40 hover:bg-white/10',
 };
 
 const BUTTON_BASE =
