@@ -2,13 +2,13 @@ import { test as base, expect, type Page } from '@playwright/test';
 
 /** Fails a test on any browser console error or uncaught page error. */
 export const test = base.extend<{ consoleErrors: string[] }>({
-  consoleErrors: async ({ page }, use) => {
+  consoleErrors: async ({ page }, provide) => {
     const errors: string[] = [];
     page.on('console', (m) => {
       if (m.type() === 'error') errors.push(m.text());
     });
     page.on('pageerror', (e) => errors.push(String(e)));
-    await use(errors);
+    await provide(errors);
     expect(errors, 'browser console errors').toEqual([]);
   },
 });
