@@ -20,7 +20,7 @@ export const NOTE_KINDS = ['QUOTE', 'NOTE'] as const;
 export const isoDate = z
   .string()
   .refine(isIsoDate, { message: 'Use a real date in YYYY-MM-DD format' })
-  .meta({ format: 'date', example: '2027-01-01' });
+  .meta({ format: 'date', examples: ['2027-01-01'] });
 
 const timezone = z
   .string()
