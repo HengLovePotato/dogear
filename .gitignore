@@ -1,0 +1,30 @@
+# dependencies
+node_modules/
+
+# Next.js build output
+.next/
+out/
+next-env.d.ts
+
+# generated Prisma client (run `npm install` or `npm run db:generate`)
+src/generated/
+
+# testing
+coverage/
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/
+
+# env files (copy .env.example to .env)
+.env
+.env.*
+!.env.example
+
+# logs and misc
+npm-debug.log*
+*.log
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
+.idea/

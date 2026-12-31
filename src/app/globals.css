@@ -1,0 +1,57 @@
+@import 'tailwindcss';
+
+/* Dogear: warm paper for the page, deep ink for text, a claret ribbon-bookmark for actions and
+   progress. Cover colours come from a fixed palette so every generated cover stays readable.
+   Numbers use tabular figures so pages and counts line up. */
+@theme {
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    'Noto Sans', sans-serif;
+  --font-serif: ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  --color-ribbon-50: #fbf0f2;
+  --color-ribbon-100: #f6dde2;
+  --color-ribbon-200: #ecb9c4;
+  --color-ribbon-500: #b8415c;
+  --color-ribbon-600: #9e2f4a;
+  --color-ribbon-700: #82243c;
+  --color-ribbon-900: #4a1322;
+  --color-paper: #f8f5ef;
+  --color-cover-claret: #7f1d35;
+  --color-cover-forest: #1f5136;
+  --color-cover-navy: #1f2f5c;
+  --color-cover-ochre: #a8681a;
+  --color-cover-plum: #5b2a5f;
+  --color-cover-slate: #3d4a57;
+  --color-cover-teal: #135e63;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-paper text-stone-900 antialiased;
+  }
+  :focus-visible {
+    @apply outline-ribbon-600 outline-2 outline-offset-2;
+  }
+  input,
+  select,
+  textarea {
+    @apply text-base sm:text-sm;
+  }
+}
+
+@utility tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
