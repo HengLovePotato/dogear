@@ -110,22 +110,25 @@ export function NotesPanel({
           <label htmlFor="note-kind" className="sr-only">
             Kind
           </label>
-          <Select id="note-kind" name="kind" defaultValue="NOTE" className="w-28">
-            <option value="NOTE">Note</option>
-            <option value="QUOTE">Quote</option>
-          </Select>
+          <div className="w-28 shrink-0">
+            <Select id="note-kind" name="kind" defaultValue="NOTE">
+              <option value="NOTE">Note</option>
+              <option value="QUOTE">Quote</option>
+            </Select>
+          </div>
           <label htmlFor="note-page" className="sr-only">
             {unit === 'minutes' ? 'Minute' : 'Page'}
           </label>
-          <Input
-            id="note-page"
-            name="page"
-            type="number"
-            min={1}
-            max={length}
-            placeholder={unit === 'minutes' ? 'Minute' : 'Page'}
-            className="w-24"
-          />
+          <div className="w-28 shrink-0">
+            <Input
+              id="note-page"
+              name="page"
+              type="number"
+              min={1}
+              max={length}
+              placeholder={unit === 'minutes' ? 'Minute' : 'Page'}
+            />
+          </div>
         </div>
         <label htmlFor="note-text" className="sr-only">
           Text

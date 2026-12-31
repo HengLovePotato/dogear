@@ -48,7 +48,9 @@ export function BookCover({
     >
       <span className="absolute inset-y-0 left-0 w-[8%] bg-black/25" />
       <span className="absolute inset-y-0 left-[8%] w-px bg-white/20" />
-      <span className="relative line-clamp-4 pl-[10%] leading-tight font-semibold">{title}</span>
+      <span className="relative line-clamp-4 pl-[10%] leading-tight font-semibold [overflow-wrap:anywhere] hyphens-auto">
+        {title}
+      </span>
       {size !== 'sm' ? (
         <span className="relative line-clamp-2 pl-[10%] leading-tight opacity-80">{author}</span>
       ) : null}
