@@ -1,0 +1,63 @@
+# Dogear — the whole stack in one command:
+#   docker compose up --build
+# then open http://localhost:3000 and sign in as demo@dogear.app / dogear-demo
+#
+# Services
+#   db       PostgreSQL 16 with a named volume
+#   migrate  one-shot: applies prisma/migrations, resets the demo accounts (SEED_DEMO), then exits
+#   web      Next.js standalone server: the web UI *and* the REST API at /api/v1 are one process
+#            (see docs/adr/0001-nextjs-full-stack-in-one-deployable.md)
+
+name: dogear
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: dogear
+      POSTGRES_PASSWORD: dogear
+      POSTGRES_DB: dogear
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    ports:
+      - '5432:5432'
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U dogear -d dogear']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  migrate:
+    build:
+      context: .
+      target: tools
+    environment:
+      DATABASE_URL: postgresql://dogear:dogear@db:5432/dogear
+      # Set to "false" to keep your data and skip resetting the demo accounts.
+      SEED_DEMO: 'true'
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: 'no'
+
+  web:
+    build:
+      context: .
+      target: runtime
+    environment:
+      DATABASE_URL: postgresql://dogear:dogear@db:5432/dogear
+      # Plain HTTP on localhost; use "true" (or "auto") behind HTTPS.
+      COOKIE_SECURE: 'false'
+      SESSION_TTL_DAYS: '30'
+      AUTH_RATE_LIMIT: '10'
+    ports:
+      - '3000:3000'
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+volumes:
+  db-data:
