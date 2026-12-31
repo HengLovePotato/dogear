@@ -11,6 +11,9 @@ const nextConfig: NextConfig = {
   output: 'standalone',
   poweredByHeader: false,
   serverExternalPackages: ['pg'],
+  // Don't write AGENTS.md / upgrade notes into the repository when the dev server starts.
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
   },
