@@ -1,0 +1,10 @@
+flowchart LR
+    reader(["Reader"])
+    dogear["0. Dogear<br/>reading tracker"]
+    db[("Dogear database")]
+    reader -- "sign-up / sign-in details" --> dogear
+    reader -- "books, sessions, finishes,<br/>shelves, notes, goals" --> dogear
+    dogear -- "session cookie" --> reader
+    dogear -- "progress, forecasts, goal pace,<br/>streaks, stats" --> reader
+    dogear -- "rows to store" --> db
+    db -- "stored history" --> dogear

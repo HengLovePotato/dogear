@@ -1,0 +1,11 @@
+flowchart TB
+    subgraph host["Docker host (docker compose up)"]
+        subgraph net["compose network"]
+            web["<b>web</b><br/>node:22-bookworm-slim<br/>.next/standalone server.js<br/>port 3000, user node,<br/>healthcheck /api/v1/health"]
+            migrate["<b>migrate</b> (one-shot)<br/>tools stage<br/>tsx prisma/migrate.ts<br/>+ seed when SEED_DEMO=true"]
+            db[("<b>db</b><br/>postgres:16-alpine<br/>volume db-data")]
+        end
+    end
+    user["Browser"] -- "http://localhost:3000" --> web
+    migrate -- "runs first,<br/>exits 0" --> db
+    web -- "starts after migrate<br/>completes" --> db

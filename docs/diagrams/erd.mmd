@@ -1,0 +1,82 @@
+erDiagram
+    users ||--o{ auth_sessions : "signs in with"
+    users ||--o{ books : owns
+    users ||--o{ shelves : owns
+    users ||--o{ goals : sets
+    books ||--o{ reads : "is read in"
+    reads ||--o{ reading_sessions : "is logged in"
+    books ||--o{ book_shelves : "sits on"
+    shelves ||--o{ book_shelves : holds
+    books ||--o{ notes : "has"
+
+    users {
+        uuid id PK
+        text email UK "lower-case"
+        text name
+        text password_hash "scrypt"
+        text timezone "IANA"
+    }
+    auth_sessions {
+        text id PK "SHA-256 of cookie token"
+        uuid user_id FK
+        timestamptz expires_at
+    }
+    books {
+        uuid id PK
+        uuid user_id FK
+        text title
+        text author
+        book_format format "PRINT | EBOOK | AUDIO"
+        int length "pages or minutes"
+        text genre
+        int published_year
+        text isbn "check digit validated"
+        cover_color cover_color
+    }
+    reads {
+        uuid id PK
+        uuid book_id FK "with user_id: composite FK"
+        uuid user_id FK
+        read_status status
+        int queue_position "WANT_TO_READ only"
+        date started_on
+        date finished_on
+        date abandoned_on
+        date target_date
+        int rating "1-5, FINISHED only"
+        text review
+        text abandon_reason
+    }
+    reading_sessions {
+        uuid id PK
+        uuid read_id FK
+        date date "reader's local date"
+        int end_position "page or minute reached"
+        int minutes "time spent, optional"
+        text note
+    }
+    shelves {
+        uuid id PK
+        uuid user_id FK
+        text name "unique per user, any case"
+    }
+    book_shelves {
+        uuid book_id PK
+        uuid shelf_id PK
+        uuid user_id "both FKs include it"
+    }
+    notes {
+        uuid id PK
+        uuid book_id FK
+        uuid user_id
+        note_kind kind "QUOTE | NOTE"
+        int page
+        text text
+    }
+    goals {
+        uuid id PK
+        uuid user_id FK
+        int year UK "with user_id"
+        int target_books
+        int target_pages
+    }

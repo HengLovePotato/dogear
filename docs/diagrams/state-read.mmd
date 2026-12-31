@@ -1,0 +1,19 @@
+stateDiagram-v2
+    direction LR
+    [*] --> WANT_TO_READ: add to up next
+    [*] --> READING: add as reading now
+    [*] --> FINISHED: record a past read
+    WANT_TO_READ --> READING: start / log a session
+    READING --> PAUSED: pause
+    PAUSED --> READING: resume / log a session
+    READING --> FINISHED: finish
+    PAUSED --> FINISHED: finish
+    READING --> ABANDONED: did not finish
+    PAUSED --> ABANDONED: did not finish
+    FINISHED --> READING: reopen
+    ABANDONED --> READING: pick back up
+    note right of FINISHED
+        "Read again" creates a new read.
+        One open read per book
+        (partial unique index).
+    end note

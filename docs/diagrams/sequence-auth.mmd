@@ -1,0 +1,24 @@
+sequenceDiagram
+    autonumber
+    actor R as Reader
+    participant B as Browser
+    participant A as POST /api/v1/auth/login
+    participant S as auth.service
+    participant DB as PostgreSQL
+    R->>B: email + password
+    B->>A: JSON body
+    A->>A: Zod validation, same-origin check
+    A->>S: login(input, client IP)
+    S->>S: rate limit (email + IP, 15 min window)
+    S->>DB: SELECT user by email
+    S->>S: scrypt verify (dummy hash if no user)
+    alt wrong password
+        S-->>A: 401 INVALID_CREDENTIALS (failure counted)
+        A-->>B: 401
+    else ok
+        S->>S: 256-bit random token
+        S->>DB: INSERT auth_sessions(id = SHA-256(token))
+        S-->>A: user, token, expiry
+        A-->>B: 200 + Set-Cookie dogear_session (HttpOnly, SameSite=Lax)
+    end
+    Note over B,DB: Later requests: cookie → SHA-256 → auth_sessions lookup, expired rows are deleted on sight

@@ -1,0 +1,29 @@
+sequenceDiagram
+    autonumber
+    actor R as Reader
+    participant F as LogSessionForm
+    participant H as POST /reads/{id}/sessions
+    participant S as reads.service
+    participant D as domain/progress
+    participant DB as PostgreSQL
+    R->>F: "I'm on page 472"
+    F->>H: { endPosition: 472, date, minutes, note }
+    H->>S: logSession(user, readId, input)
+    S->>DB: BEGIN
+    S->>DB: SELECT … FOR UPDATE OF reads FOR SHARE OF books
+    Note over S,DB: concurrent logs on this read wait here until COMMIT
+    S->>S: status open? date ≤ today and ≥ started_on?
+    S->>DB: SELECT sessions of the read
+    S->>D: resolveEndPosition(input, sessions, date, length)
+    alt not ahead or past the end
+        D-->>S: NOT_AHEAD / PAST_END
+        S-->>H: 422 with the position
+    else ok
+        S->>DB: INSERT reading_sessions
+        S->>DB: UPDATE reads SET status = READING (auto-start / resume)
+        S->>D: replay(all sessions) → position, units, forecast
+        S->>DB: COMMIT
+        S-->>H: session, read detail, reachedEnd
+        H-->>F: 201
+        F-->>R: "Logged 20 pages" (or "Mark as finished?")
+    end

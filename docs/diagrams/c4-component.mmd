@@ -1,0 +1,24 @@
+flowchart TB
+    browser["Browser"]
+    subgraph web["Web app + REST API [Next.js]"]
+        pages["<b>Pages</b><br/>src/app/(app), (auth)<br/>Server components"]
+        islands["<b>Client components</b><br/>src/components<br/>Forms, queue, notes"]
+        routes["<b>Route handlers</b><br/>src/app/api/v1<br/>authed() / open() wrappers"]
+        http["<b>HTTP layer</b><br/>src/server/http<br/>Zod parsing, errors, CSRF origin check"]
+        auth["<b>Auth</b><br/>src/server/auth<br/>scrypt, hashed session tokens"]
+        services["<b>Services</b><br/>src/server/services<br/>books, reads, insights"]
+        domain["<b>Domain (pure)</b><br/>src/domain<br/>progress replay, read states,<br/>pace, goal, streaks, stats"]
+        prisma["<b>Prisma Client</b><br/>src/server/db.ts<br/>pg driver adapter"]
+    end
+    db[("PostgreSQL")]
+    browser --> pages
+    browser --> islands
+    islands -- "fetch /api/v1" --> routes
+    pages -- "direct calls" --> services
+    routes --> http
+    routes --> auth
+    routes --> services
+    services --> domain
+    services --> prisma
+    auth --> prisma
+    prisma --> db

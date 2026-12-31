@@ -1,0 +1,8 @@
+flowchart TB
+    reader["<b>Reader</b><br/>[Person]<br/>Reads several books at once and<br/>wants to know where they are"]
+    dogear["<b>Dogear</b><br/>[Software system]<br/>Tracks reads and sessions, forecasts<br/>finish dates, paces yearly goals"]
+    reader -- "Uses in a browser<br/>[HTTPS]" --> dogear
+    classDef person fill:#4a1322,stroke:#4a1322,color:#fff
+    classDef system fill:#9e2f4a,stroke:#82243c,color:#fff
+    class reader person
+    class dogear system

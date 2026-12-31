@@ -1,0 +1,16 @@
+flowchart TB
+    reader["<b>Reader</b><br/>[Person]"]
+    subgraph dogear["Dogear [Software system]"]
+        web["<b>Web app + REST API</b><br/>[Container: Next.js 16, Node 22]<br/>Server-rendered pages, client islands,<br/>/api/v1 route handlers, services"]
+        migrate["<b>Migrate &amp; seed</b><br/>[Container: one-shot, tsx]<br/>Applies SQL migrations,<br/>resets demo accounts"]
+        db[("<b>Database</b><br/>[Container: PostgreSQL 16]<br/>Books, reads, sessions,<br/>shelves, notes, goals")]
+    end
+    reader -- "HTML + JSON<br/>[HTTPS, session cookie]" --> web
+    web -- "SQL via Prisma Client<br/>[TCP 5432]" --> db
+    migrate -- "DDL + seed rows<br/>[TCP 5432]" --> db
+    classDef person fill:#4a1322,stroke:#4a1322,color:#fff
+    classDef container fill:#9e2f4a,stroke:#82243c,color:#fff
+    classDef store fill:#3d4a57,stroke:#3d4a57,color:#fff
+    class reader person
+    class web,migrate container
+    class db store

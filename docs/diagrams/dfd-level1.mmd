@@ -1,0 +1,28 @@
+flowchart LR
+    reader(["Reader"])
+    p1["1.0 Authenticate"]
+    p2["2.0 Manage library<br/>books, shelves, notes"]
+    p3["3.0 Track reads<br/>state machine, queue"]
+    p4["4.0 Log sessions<br/>row lock + replay"]
+    p5["5.0 Compute insights<br/>forecast, goal,<br/>streak, stats"]
+    d1[("D1 users,<br/>auth_sessions")]
+    d2[("D2 books, shelves,<br/>book_shelves, notes")]
+    d3[("D3 reads")]
+    d4[("D4 reading_sessions")]
+    d5[("D5 goals")]
+
+    reader -- "credentials" --> p1
+    reader -- "book details, shelves, notes" --> p2
+    reader -- "lifecycle actions, queue order" --> p3
+    reader -- "page reached / pages read" --> p4
+    reader <-- "goal targets in,<br/>today, pace, stats out" --> p5
+
+    p1 <--> d1
+    p2 <--> d2
+    p3 <--> d3
+    p3 -- "remaining pages on finish" --> d4
+    p4 -- "lock, status" --> d3
+    p4 -- "book length" --> d2
+    p4 -- "new session" --> d4
+    p5 <-- "goals" --> d5
+    p5 <-- "reads + sessions replayed" --> d4
