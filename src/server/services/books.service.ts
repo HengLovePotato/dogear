@@ -76,6 +76,13 @@ export async function listBooks(user: PublicUser, query: BooksQuery): Promise<Li
       timesFinished: b.reads.filter((x) => x.status === 'FINISHED').length,
     };
   });
+  if (query.sort === 'recent') {
+    // Most recent activity first: the last session, else when the book was added or edited.
+    const activity = (e: LibraryEntry) => e.read?.lastSessionOn ?? e.updatedAt.slice(0, 10);
+    entries.sort(
+      (a, b) => activity(b).localeCompare(activity(a)) || b.updatedAt.localeCompare(a.updatedAt),
+    );
+  }
   if (!query.status) return entries;
   return entries.filter((e) =>
     query.status === 'NONE' ? e.read === null : e.read?.status === query.status,
