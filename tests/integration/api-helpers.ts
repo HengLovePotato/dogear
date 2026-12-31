@@ -11,7 +11,11 @@ export async function addBook(cookie: string, body: object = {}) {
     body: { title: `Book ${Math.random().toString(36).slice(2, 7)}`, length: 300, ...body },
   });
   if (res.status !== 201) throw new Error(JSON.stringify(res.body));
-  return res.body as { book: { id: string; length: number }; primary: any; reads: any[] };
+  return res.body as {
+    book: { id: string; length: number; [key: string]: any };
+    primary: any;
+    reads: any[];
+  };
 }
 
 /** Adds a book that is being read (started `startedOn`) and returns its ids. */
