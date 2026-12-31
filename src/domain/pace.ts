@@ -56,7 +56,8 @@ export function forecast(input: ForecastInput): Forecast {
   let forecastDate: IsoDate | null = null;
   if (remaining === 0) forecastDate = today;
   else if (pacePerDay > 0) {
-    const daysNeeded = Math.ceil(remaining / pacePerDay);
+    // remaining ÷ (units ÷ windowDays), in integers so 42.0000001 never rounds up to 43.
+    const daysNeeded = Math.ceil((remaining * windowDays) / units);
     forecastDate = addDays(today, readToday ? daysNeeded : daysNeeded - 1);
   }
 
