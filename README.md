@@ -9,7 +9,7 @@
 Progress replayed from your sessions, finish-date forecasts, a yearly goal that tells you whether
 you're on pace, and streaks.
 
-[![CI](https://github.com/YOUR-USERNAME/dogear/actions/workflows/ci.yml/badge.svg)](https://github.com/YOUR-USERNAME/dogear/actions/workflows/ci.yml)
+[![CI](https://github.com/HengLovePotato/dogear/actions/workflows/ci.yml/badge.svg)](https://github.com/HengLovePotato/dogear/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6-3178c6?logo=typescript&logoColor=white)
@@ -98,7 +98,7 @@ read state machine and deployment.
 ### With Docker
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/dogear.git
+git clone https://github.com/HengLovePotato/dogear.git
 cd dogear
 docker compose up --build
 ```
@@ -111,7 +111,7 @@ migrations and seeds the demo accounts (one-shot `migrate` service), then starts
 Requires Node 22.12+ and PostgreSQL 16.
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/dogear.git
+git clone https://github.com/HengLovePotato/dogear.git
 cd dogear
 cp .env.example .env
 # create the role and databases used in .env.example (or edit .env to match yours)

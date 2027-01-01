@@ -29,5 +29,5 @@ All notable changes to this project are documented here. The format follows
 - Dockerfile, docker-compose, GitHub Actions CI, Dependabot and documentation with C4, DFD, ERD,
   sequence, state and deployment diagrams.
 
-[Unreleased]: https://github.com/YOUR-USERNAME/dogear/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/YOUR-USERNAME/dogear/releases/tag/v0.1.0
+[Unreleased]: https://github.com/HengLovePotato/dogear/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/HengLovePotato/dogear/releases/tag/v0.1.0
